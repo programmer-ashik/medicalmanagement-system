@@ -27,7 +27,7 @@ export const auth = betterAuth({
   database: mongodbAdapter(db),
   baseURL: process.env.BETTER_AUTH_URL || "http://localhost:5000",
   // if you comment this out, thunder client will be able to create user, but let add origin on thunder client to test it out
-  trustedOrigins: [process.env.FRONTEND_URL || "http://localhost:5173"],
+  trustedOrigins: [process.env.FRONTEND_URL || "http://localhost:3000"],
   emailAndPassword: { enabled: true },
   plugins: [
     admin({
@@ -35,37 +35,37 @@ export const auth = betterAuth({
       // but we are going to work without it since will have a middleware to check permissions based on the role in the session
       adminRole: ["admin", "superadmin"],
     }),
-    polar({
-      client: polarClient,
-      createCustomerOnSignUp: true,
-      use: [
-        checkout({
-          authenticatedUsersOnly: true,
-        }),
-        portal({
-          returnUrl: `${process.env.FRONTEND_URL}/dashboard`,
-        }),
-        usage(),
-        webhooks({
-          secret: process.env.POLAR_WEBHOOK_SECRET!,
-          onPayload: async ({ data, type }) => {
-            // console.log("Received Polar webhook:", type, data);
-            if (type === "order.paid" && data.paid) {
-              const invoiceId = data.metadata?.hospitalInvoiceId;
-              if (invoiceId) {
-                // Update your Mongo DB!
-                await invoice.findByIdAndUpdate(invoiceId, {
-                  status: "paid",
-                });
-                console.log(
-                  `✅ Invoice ${invoiceId} marked as PAID via Polar!`,
-                );
-              }
-            }
-          },
-        }),
-      ],
-    }),
+    // polar({
+    //   client: polarClient,
+    //   createCustomerOnSignUp: true,
+    //   use: [
+    //     checkout({
+    //       authenticatedUsersOnly: true,
+    //     }),
+    //     portal({
+    //       returnUrl: `${process.env.FRONTEND_URL}/dashboard`,
+    //     }),
+    //     usage(),
+    //     webhooks({
+    //       secret: process.env.POLAR_WEBHOOK_SECRET!,
+    //       onPayload: async ({ data, type }) => {
+    //         // console.log("Received Polar webhook:", type, data);
+    //         if (type === "order.paid" && data.paid) {
+    //           const invoiceId = data.metadata?.hospitalInvoiceId;
+    //           if (invoiceId) {
+    //             // Update your Mongo DB!
+    //             await invoice.findByIdAndUpdate(invoiceId, {
+    //               status: "paid",
+    //             });
+    //             console.log(
+    //               `✅ Invoice ${invoiceId} marked as PAID via Polar!`,
+    //             );
+    //           }
+    //         }
+    //       },
+    //     }),
+    //   ],
+    // }),
   ],
   user: {
     additionalFields: {
